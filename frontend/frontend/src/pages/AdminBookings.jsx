@@ -1,0 +1,14 @@
+import { useEffect, useState } from 'react';
+import api from '../services/api';
+import './admin-pages.css';
+function AdminBookings() {
+ const [bookings,setBookings]=useState([]); const [loading,setLoading]=useState(true); const [message,setMessage]=useState('');
+ const fetchBookings=async()=>{try{setLoading(true);const response=await api.get('/admin/bookings');setBookings(response.data.bookings||[]);setMessage('');}catch(error){setMessage(error.response?.data?.message||'Could not fetch bookings');}finally{setLoading(false);}};
+ useEffect(()=>{fetchBookings();},[]);
+ const counts=['pending','accepted','completed'].map(status=>({status,count:bookings.filter(item=>item.status===status).length}));
+ return <main className="page-shell admin-page"><header className="page-heading-row"><div className="page-heading"><span className="eyebrow">PLATFORM / ACTIVITY</span><h1>Manage bookings</h1><p>Monitor service requests and booking progress.</p></div><button className="admin-refresh" onClick={fetchBookings} disabled={loading}>{loading?'Refreshing…':'↻ Refresh bookings'}</button></header>
+ <div className="admin-summary-grid"><article className="admin-summary-card"><span>Total bookings</span><strong>{bookings.length}</strong></article>{counts.map(item=><article className="admin-summary-card" key={item.status}><span>{item.status} bookings</span><strong>{item.count}</strong></article>)}</div>
+ {message&&<p className="message" role="status">{message}</p>}
+ {loading?<div className="panel admin-empty">Loading bookings…</div>:bookings.length===0?<div className="empty-state">No bookings found.</div>:<div className="admin-card-grid">{bookings.map(booking=><article className="panel admin-record-card" key={booking._id}><div className="admin-record-top"><span className="eyebrow">BOOKING</span><span className={`status-pill ${booking.status}`}>{booking.status}</span></div><h3>{booking.serviceDescription||'Service booking'}</h3><p className="admin-id">#{booking._id}</p><div className="admin-two-col"><div className="admin-record-detail"><span>Customer</span><strong>{booking.customer?.name||'N/A'}</strong><small>{booking.customer?.email||''}</small></div><div className="admin-record-detail"><span>Worker</span><strong>{booking.worker?.user?.name||'N/A'}</strong><small>{booking.worker?.user?.email||''}</small></div><div className="admin-record-detail"><span>Scheduled</span><strong>{booking.scheduledAt?new Date(booking.scheduledAt).toLocaleString():'N/A'}</strong></div><div className="admin-record-detail"><span>Created</span><strong>{booking.createdAt?new Date(booking.createdAt).toLocaleDateString():'N/A'}</strong></div></div><div className="admin-record-detail"><span>Service address</span><strong>{booking.serviceAddress?.fullAddress||'N/A'}{booking.serviceAddress?.city?`, ${booking.serviceAddress.city}`:''}</strong></div></article>)}</div>}</main>;
+}
+export default AdminBookings;
