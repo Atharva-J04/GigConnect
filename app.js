@@ -14,8 +14,22 @@ const verificationRoutes = require('./routes/verificationRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const reviewRoutes = require('./routes/reviewRoutes');
 
+// Allowed frontend origins
+const allowedOrigins = [
+    'http://localhost:5173',
+    'https://gigconnect-green.vercel.app',
+    process.env.FRONTEND_URL
+].filter(Boolean).map(origin => origin.replace(/\/$/, ''));
+
+// CORS configuration
 app.use(cors({
-    origin: 'http://localhost:5173'
+    origin: (origin, callback) => {
+        if (!origin || allowedOrigins.includes(origin)) {
+            callback(null, true);
+        } else {
+            callback(new Error(`Not allowed by CORS: ${origin}`));
+        }
+    }
 }));
 
 app.use(express.json());
