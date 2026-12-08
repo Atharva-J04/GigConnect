@@ -9,3 +9,36 @@
 @media(min-width:1180px){.booking-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.booking-grid{grid-template-columns:1fr}.page-heading-row{align-items:flex-start}.page-heading-row>button{width:100%}}
 @media(max-width:480px){.booking-info-grid{grid-template-columns:1fr}.booking-tile{padding:18px}.booking-actions{flex-direction:column}.booking-actions button{width:100%}}
+
+/* GigConnect Navbar Branding */
+
+.site-nav .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    flex-shrink: 0;
+}
+
+.site-nav .brand-logo {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    display: block;
+}
+
+.site-nav .brand-name {
+    color: var(--text);
+    line-height: 1;
+}
+
+.site-nav .brand-name span {
+    color: var(--accent);
+}
+
+@media (max-width: 520px) {
+    .site-nav .brand-logo {
+        width: 34px;
+        height: 34px;
+    }
+}
