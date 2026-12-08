@@ -5,7 +5,7 @@ GigConnect is a full-stack service marketplace platform that connects customers 
 The platform also provides an admin dashboard to manage users, workers, bookings, reviews, and worker verification.
 
 ## 🌐 Live Demo
-
+- **Hosted link:**https://gig-connect-green.vercel.app/
 - **Frontend:** https://gig-connect-green.vercel.app
 - **Backend:** https://gigconnect-64yr.onrender.com
 - **GitHub Repository:** https://github.com/Atharva-J04/GigConnect
