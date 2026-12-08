@@ -9,7 +9,7 @@ const User = require('./backend/models/user');
 
 const createAdmin = async () => {
     try {
-        const adminEmail = process.env.ADMIN_EMAIL;
+        const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
         const adminPassword = process.env.ADMIN_PASSWORD;
 
         // Validate environment variables
@@ -25,38 +25,67 @@ const createAdmin = async () => {
             );
         }
 
+        // Connect to MongoDB
         await connectdb();
 
-        const existingAdmin = await User.findOne({
-            role: 'admin'
+        // Find Admin using configured email
+        const existingUser = await User.findOne({
+            email: adminEmail
         });
 
-        if (existingAdmin) {
-            console.log('Admin account already exists');
-            return;
+        // Prevent changing a non-admin account
+        if (existingUser && existingUser.role !== 'admin') {
+            throw new Error(
+                'This email already belongs to a non-admin account'
+            );
         }
 
+        // Hash the configured password
         const hashedPassword = await bcrypt.hash(
             adminPassword,
             10
         );
 
-        const admin = await User.create({
-            name: 'Platform Admin',
-            email: adminEmail.trim().toLowerCase(),
-            password: hashedPassword,
-            role: 'admin'
-        });
+        if (existingUser) {
+            // Update existing Admin password
+            existingUser.password = hashedPassword;
+            await existingUser.save();
 
-        console.log('Admin created successfully');
-        console.log('Admin email:', admin.email);
+            console.log('Admin password updated successfully');
+            console.log('Admin email:', existingUser.email);
+
+        } else {
+            // Prevent duplicate Admin accounts
+            const anotherAdmin = await User.findOne({
+                role: 'admin'
+            });
+
+            if (anotherAdmin) {
+                throw new Error(
+                    'Another Admin already exists with a different email'
+                );
+            }
+
+            // Create new Admin
+            const admin = await User.create({
+                name: 'Platform Admin',
+                email: adminEmail,
+                password: hashedPassword,
+                role: 'admin'
+            });
+
+            console.log('Admin created successfully');
+            console.log('Admin email:', admin.email);
+        }
 
     } catch (error) {
-        console.error('Error creating admin:', error.message);
+        console.error('Admin setup failed:', error.message);
         process.exitCode = 1;
 
     } finally {
-        await mongoose.disconnect();
+        if (mongoose.connection.readyState !== 0) {
+            await mongoose.disconnect();
+        }
     }
 };
 
